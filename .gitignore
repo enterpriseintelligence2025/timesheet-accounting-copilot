@@ -1,0 +1,27 @@
+# Environment variables
+.env
+credentials.json
+token.json
+# .env.*
+
+timesheet_multiagent_env/
+dockerization_env/
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+credentials.json
+token.json
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Streamlit specific
+.streamlit/secrets.toml

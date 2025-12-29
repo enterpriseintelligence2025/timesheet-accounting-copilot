@@ -1,0 +1,8 @@
+# Gmail (you must have credentials.json + token.json generated locally)
+GMAIL_TOKEN_FILE=token.json
+GMAIL_CLIENT_SECRETS=credentials.json
+
+# App
+APP_SECRET="change-me"
+
+GOOGLE_GEMINI_API_KEY=your_google_gemini_api_key_here

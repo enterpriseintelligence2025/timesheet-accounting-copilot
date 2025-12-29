@@ -1,0 +1,6 @@
+STEP 1 - Create a python vritual environment
+STEP 2 - Activate the virtual environment
+STEP 3 - Install the necessary packages using the requirements.txt file
+STEP 4 - Create a valid service account json key on GCP with access to GMAIL API, rename it as credentials.json and place in the root directory
+STEP 5 - Add the values in .env, refer to 'example_env.txt' file 
+STEP 6 - Run the application using "streamlit run app.py"
