@@ -5,6 +5,7 @@ token.json
 # .env.*
 
 timesheet_multiagent_env/
+timesheet_env/*
 dockerization_env/
 # Python cache
 __pycache__/

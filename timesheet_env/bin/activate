@@ -39,10 +39,10 @@ deactivate nondestructive
 if [ "${OSTYPE:-}" = "cygwin" ] || [ "${OSTYPE:-}" = "msys" ] ; then
     # transform D:\path\to\venv to /d/path/to/venv on MSYS
     # and to /cygdrive/d/path/to/venv on Cygwin
-    export VIRTUAL_ENV=$(cygpath /home/tushark-23/timesheet-assistant/timesheet_env)
+    export VIRTUAL_ENV=$(cygpath /home/ubuntu/timesheet-copilot/timesheet_env)
 else
     # use the path as-is
-    export VIRTUAL_ENV=/home/tushark-23/timesheet-assistant/timesheet_env
+    export VIRTUAL_ENV=/home/ubuntu/timesheet-copilot/timesheet_env
 fi
 
 _OLD_VIRTUAL_PATH="$PATH"

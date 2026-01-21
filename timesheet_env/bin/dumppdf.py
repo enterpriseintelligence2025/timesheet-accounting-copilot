@@ -1,4 +1,4 @@
-#!/home/tushark-23/timesheet-assistant/timesheet_env/bin/python3
+#!/home/ubuntu/timesheet-copilot/timesheet_env/bin/python3
 """Extract pdf structure in XML format"""
 
 import logging
