@@ -6,3 +6,4 @@ GMAIL_CLIENT_SECRETS=credentials.json
 APP_SECRET="change-me"
 
 GOOGLE_GEMINI_API_KEY=your_google_gemini_api_key_here
+GOOGLE_GEMINI_MODEL=gemini-1.5-flash-latest

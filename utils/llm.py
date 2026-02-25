@@ -18,7 +18,7 @@ except Exception:
     AzureChatOpenAI = None
 
 def get_google_llm(
-    model_name: str = "gemini-2.0-flash", temperature: float = 0.2
+    model_name: str | None = None, temperature: float = 0.2
 ) -> Any:
     """
     Return a Google Gemini LLM using ChatGoogleGenerativeAI.
@@ -34,7 +34,9 @@ def get_google_llm(
 
     api_key = os.getenv("GOOGLE_GEMINI_API_KEY")
     if not api_key:
-        raise RuntimeError("GOOGLE_API_KEY not set in environment variables.")
+        raise RuntimeError("GOOGLE_GEMINI_API_KEY not set in environment variables.")
+
+    model_name = model_name or os.getenv("GOOGLE_GEMINI_MODEL", "gemini-2.5-flash-lite")
 
     # print(f"[llm] Using Google Gemini → {model_name}")
 

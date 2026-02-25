@@ -1,6 +1,9 @@
 import os
 import base64
 import io
+import ssl
+import time
+import http.client
 from typing import List, Tuple
 
 import pandas as pd
@@ -21,6 +24,11 @@ from langchain_community.tools.gmail.utils import build_resource_service, get_gm
 from utils.llm import get_aws_llm, get_google_llm
 
 load_dotenv()
+
+if os.getenv("GMAIL_DISABLE_PROXY", "").lower() in ("1", "true", "yes"):
+    for proxy_var in ("HTTP_PROXY", "HTTPS_PROXY", "http_proxy", "https_proxy"):
+        os.environ.pop(proxy_var, None)
+    os.environ.setdefault("NO_PROXY", "*")
 
 # Gmail setup
 credentials = get_gmail_credentials(
@@ -43,18 +51,32 @@ toolkit = GmailToolkit(api_resource=service)
 load_dotenv()
 
 # llm = get_aws_llm(temperature=0.2)
-llm = get_google_llm(model_name="gemini-2.0-flash-lite", temperature=0.2)
+llm = get_google_llm(temperature=0.2)
+
+def _execute_with_retry(request, *, retries: int = 3, initial_backoff: float = 1.0):
+    last_error = None
+    for attempt in range(1, retries + 1):
+        try:
+            return request.execute()
+        except (http.client.IncompleteRead, ssl.SSLError, OSError) as exc:
+            last_error = exc
+            if attempt >= retries:
+                break
+            time.sleep(initial_backoff * (2 ** (attempt - 1)))
+    raise last_error
 
 def get_agent_emails(service, query='subject:"To Agent"'):
 
     past_date = datetime.now() - timedelta(days=15)
     date_filter = past_date.strftime("%Y/%m/%d")
     full_query = f'{query} after:{date_filter}'
-    res = service.users().messages().list(userId="me", q=full_query, labelIds=["INBOX"]).execute()
+    request = service.users().messages().list(userId="me", q=full_query, labelIds=["INBOX"])
+    res = _execute_with_retry(request)
     return res.get("messages", []) or []
 
 def get_email_content(service, msg_id):
-    msg = service.users().messages().get(userId="me", id=msg_id, format="full").execute()
+    request = service.users().messages().get(userId="me", id=msg_id, format="full")
+    msg = _execute_with_retry(request)
     headers = msg["payload"]["headers"]
 
     subject = next((h["value"] for h in headers if h["name"] == "Subject"), "")
@@ -70,9 +92,10 @@ def get_email_content(service, msg_id):
         if part.get("filename"):
             att_id = part["body"].get("attachmentId")
             if att_id:
-                att = service.users().messages().attachments().get(
+                request = service.users().messages().attachments().get(
                     userId="me", messageId=msg_id, id=att_id
-                ).execute()
+                )
+                att = _execute_with_retry(request)
                 file_data = base64.urlsafe_b64decode(att["data"])
                 attachments.append((part["filename"], file_data, part.get("mimeType", "application/octet-stream")))
         elif part.get("mimeType") in ("text/plain", "text/html") and "data" in part.get("body", {}):
